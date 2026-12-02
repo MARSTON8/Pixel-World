@@ -1,689 +1,105 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Pixel World</title>
-
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-
-:root {
-  --bg: #090817;
-  --panel: #17142c;
-  --panel2: #211b3c;
-  --gold: #e6bd65;
-  --purple: #a78bfa;
-  --text: #f3efff;
-  --muted: #aaa2c5;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 20% 15%, #30205255, transparent 35%),
-    radial-gradient(circle at 85% 70%, #251d4b55, transparent 35%),
-    var(--bg);
-  color: var(--text);
-  font-family: Vazirmatn, sans-serif;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: .35;
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, white 99%, transparent),
-    radial-gradient(2px 2px at 70% 30%, #bda9ff 99%, transparent),
-    radial-gradient(1px 1px at 40% 80%, white 99%, transparent),
-    radial-gradient(2px 2px at 90% 90%, white 99%, transparent);
-  background-size: 190px 170px;
-  animation: stars 30s linear infinite;
-}
-
-@keyframes stars {
-  from { transform: translateY(0); }
-  to { transform: translateY(-100px); }
-}
-
-header {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 5%;
-  border-bottom: 1px solid #ffffff16;
-  background: #100d20dd;
-  backdrop-filter: blur(12px);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  background: #30234f;
-  border: 2px solid var(--gold);
-  box-shadow: 3px 3px 0 #090817;
-  color: var(--gold);
-  font-weight: 900;
-  font-size: 22px;
-}
-
-.brand h1 {
-  margin: 0;
-  font-size: 19px;
-  letter-spacing: 1px;
-}
-
-.brand small {
-  color: var(--muted);
-  font-size: 10px;
-  display: block;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ghost {
-  width: 38px;
-  height: 38px;
-  background: #d83b55;
-  clip-path: polygon(15% 0,85% 0,100% 20%,100% 100%,75% 85%,50% 100%,25% 85%,0 100%,0 20%);
-  position: relative;
-}
-
-.ghost::before {
-  content: "••";
-  position: absolute;
-  color: white;
-  font-size: 15px;
-  top: 7px;
-  left: 8px;
-  letter-spacing: 5px;
-}
-
-.menu-btn {
-  background: none;
-  border: 1px solid #51466f;
-  color: white;
-  font-size: 22px;
-  width: 40px;
-  height: 40px;
-  cursor: pointer;
-}
-
-main {
-  width: min(1200px, 94%);
-  margin: 25px auto 60px;
-}
-
-.hero {
-  text-align: center;
-  margin-bottom: 22px;
-}
-
-.hero h2 {
-  font-size: clamp(22px, 4vw, 34px);
-  margin: 0 0 5px;
-  color: var(--gold);
-}
-
-.hero p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.ad-space {
-  min-height: 65px;
-  border: 1px dashed #66558c;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  color: #82769f;
-  font-size: 12px;
-  margin-bottom: 20px;
-  background: #ffffff05;
-}
-
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 270px;
-  gap: 16px;
-  align-items: start;
-}
-
-.panel {
-  background: linear-gradient(145deg, #1d1935, #121025);
-  border: 1px solid #66538a;
-  box-shadow: 4px 4px 0 #080714;
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.panel-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 13px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.status {
-  color: #9ce5b5;
-  font-size: 10px;
-}
-
-.canvas-wrap {
-  background: #0c0a18;
-  border: 2px solid #594777;
-  border-radius: 8px;
-  padding: 10px;
-  overflow: hidden;
-  touch-action: none;
-}
-
-.canvas-viewport {
-  width: 100%;
-  height: min(62vw, 570px);
-  min-height: 280px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background-color: #100e20;
-  background-image:
-    linear-gradient(#ffffff08 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-#pixelCanvas {
-  width: 500px;
-  height: 500px;
-  max-width: none;
-  image-rendering: pixelated;
-  cursor: crosshair;
-  transform-origin: center;
-  touch-action: none;
-}
-
-.canvas-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-
-.zoom-controls {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.tool-btn {
-  background: #2b2448;
-  color: white;
-  border: 1px solid #8068aa;
-  padding: 6px 12px;
-  cursor: pointer;
-  border-radius: 5px;
-  font-family: inherit;
-}
-
-.tool-btn:active, .pixel-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-.side-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.color-preview {
-  height: 42px;
-  border: 2px solid #ffffff55;
-  border-radius: 6px;
-  background: #a78bfa;
-}
-
-label {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-
-input[type="text"] {
-  width: 100%;
-  background: #0d0b1c;
-  border: 1px solid #655485;
-  border-radius: 6px;
-  color: white;
-  padding: 10px;
-  direction: ltr;
-  text-align: center;
-  font-family: monospace;
-  font-size: 14px;
-}
-
-input[type="range"] {
-  width: 100%;
-  accent-color: var(--purple);
-  cursor: pointer;
-}
-
-.hue {
-  height: 14px;
-  border-radius: 10px;
-  background: linear-gradient(to right,
-    red, yellow, lime, cyan, blue, magenta, red);
-}
-
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 7px;
-  margin-top: 8px;
-}
-
-.swatch {
-  aspect-ratio: 1;
-  border: 2px solid #ffffff38;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.swatch.active {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.pixel-btn {
-  width: 100%;
-  padding: 12px;
-  color: #21172e;
-  background: linear-gradient(#f3d48b, #c99a42);
-  border: 2px solid #ffe4a3;
-  box-shadow: 3px 3px 0 #72532a;
-  border-radius: 5px;
-  font-family: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.pixel-btn:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.selection {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 2;
-}
-
-footer {
-  text-align: center;
-  color: #82799e;
-  font-size: 11px;
-  padding: 25px;
-}
-
-#menuPanel {
-  display: none;
-  position: absolute;
-  top: 65px;
-  right: 5%;
-  background: #211b3c;
-  border: 1px solid var(--gold);
-  padding: 15px;
-  width: 190px;
-  border-radius: 8px;
-  z-index: 5;
-  box-shadow: 4px 4px 0 #080714;
-}
-
-#menuPanel.open { display: block; }
-
-#menuPanel p {
-  margin: 5px 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-@media(max-width: 760px) {
-  header { padding: 10px 4%; }
-  .brand h1 { font-size: 16px; }
-  main { width: 94%; margin-top: 18px; }
-  .workspace { grid-template-columns: 1fr; }
-  .side-panel { display: grid; grid-template-columns: 1fr 1fr; }
-  .side-panel .wide { grid-column: 1 / -1; }
-  .canvas-viewport { height: 78vw; min-height: 260px; }
-  #pixelCanvas { width: 500px; height: 500px; }
-  .panel { padding: 12px; }
-}
-
-@media(max-width: 400px) {
-  .side-panel { grid-template-columns: 1fr; }
-  .side-panel .wide { grid-column: auto; }
-}
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
+:root{--bg:#090718;--panel:#17132d;--panel2:#211a3e;--purple:#8e5cff;--gold:#e7b83f;--muted:#aaa1c2;--text:#f7f1ff;--green:#159b51;--red:#d71938}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#302052 0,transparent 45%),var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(2px 2px at 20% 30%,#fff 98%,transparent),radial-gradient(1px 1px at 80% 60%,#c6a9ff 98%,transparent);background-size:140px 150px}
+header{height:74px;padding:10px 4%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#100d20e8;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:10px}.logo{background:#30234f;color:var(--gold);border:2px solid var(--gold);box-shadow:3px 3px #070610;width:42px;height:42px;display:grid;place-items:center;font-size:23px;font-weight:900}.brand h1{font-size:17px;margin:0;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:9px}
+.header-actions{display:flex;align-items:center;gap:9px}.pixel-shape{clip-path:polygon(12% 0,88% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%)}button{font-family:inherit;cursor:pointer;color:inherit}.icon-btn{width:43px;height:43px;border:2px solid #4e416f;background:#1a1530;font-size:22px}.avatar{width:43px;height:43px;object-fit:cover;background:#9c4de0;border:3px solid #b68bff;clip-path:polygon(15% 0,85% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%);cursor:pointer}
+main{width:min(1100px,96%);margin:18px auto 80px}.hero{text-align:center;margin:15px 0}.hero h2{color:var(--gold);margin:0;font-size:clamp(20px,4vw,30px)}.hero p{color:var(--muted);font-size:12px;margin:5px 0 16px}.ad{height:68px;border:1px dashed #655184;background:#ffffff05;display:grid;place-items:center;color:#80749e;margin-bottom:16px;border-radius:12px;font-size:12px}
+.workspace{display:grid;grid-template-columns:1fr 240px;gap:14px}.panel{background:linear-gradient(145deg,#211a3d,#100e22);border:1px solid #554275;box-shadow:4px 4px #070610;border-radius:16px;padding:14px}.panel-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:10px}.ready{color:#8ce5a9;font-size:10px}
+.canvas-frame{background:#0b0918;border:2px solid #4c3b6b;padding:8px;clip-path:polygon(1% 0,99% 0,100% 2%,100% 98%,99% 100%,1% 100%,0 98%,0 2%)}#viewport{height:min(68vw,620px);min-height:290px;max-height:620px;overflow:hidden;position:relative;background:#b9b9bd;touch-action:none;cursor:grab}#viewport:active{cursor:grabbing}#pixelCanvas{display:block;width:250px;height:250px;image-rendering:pixelated;position:absolute;left:50%;top:50%;transform-origin:center;touch-action:none}
+.canvas-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.controls{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:12px}.small-btn{background:#292044;border:1px solid #6c5793;padding:6px 11px;border-radius:5px}.note{font-size:11px;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:12px}.mini-map{height:120px;background:#b9b9bd;border:5px solid #282044;border-radius:18px;position:relative;overflow:hidden}.mini-map canvas{width:100%;height:100%;image-rendering:pixelated}
+.profile-card{display:flex;align-items:center;gap:10px}.profile-card img{width:42px;height:42px;object-fit:cover;background:#8e5cff;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%)}.profile-card span{font-size:12px;color:var(--muted)}
+/* palette drawer */
+.palette-backdrop{position:fixed;inset:0;background:#05030c88;z-index:8;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}.palette-backdrop.open{opacity:1;visibility:visible}
+.palette-sheet{position:fixed;z-index:9;left:0;right:0;bottom:0;height:min(36vh,430px);min-height:275px;background:linear-gradient(160deg,#241a4b,#0d0a20 78%);border:2px solid #7253ac;border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -12px 45px #4e20b655;padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));transform:translateY(105%);transition:transform .48s cubic-bezier(.16,1,.3,1);overflow:auto}
+.palette-sheet.open{transform:translateY(0)}.sheet-grip{width:44px;height:4px;background:#8874b4;border-radius:9px;margin:0 auto 9px}.sheet-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:8px}.close-sheet{border:0;background:#38275e;width:30px;height:28px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:9px 0}.swatch{height:35px;border:2px solid #ffffff2d;border-radius:9px;box-shadow:0 3px #090714;min-width:0}.swatch.active{outline:2px solid var(--gold);outline-offset:1px;transform:translateY(-2px)}
+.palette-lower{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:stretch}.picker{background:#0b0919;border:1px solid #4c3c6b;border-radius:12px;padding:9px;display:grid;grid-template-columns:1fr 74px;gap:8px}.color-field{height:70px;border-radius:7px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(270 100% 50%);position:relative}.color-field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.hex-wrap{display:flex;flex-direction:column;justify-content:center;gap:5px}.hex-wrap label{font-size:10px;color:var(--muted)}.hex-wrap input{width:100%;min-width:0;background:#17112c;border:1px solid #574578;color:white;border-radius:5px;padding:7px 4px;direction:ltr;text-align:center;font-family:monospace;font-size:12px}
+.register{position:relative;min-height:120px;background:var(--green);border:0;filter:drop-shadow(0 5px 0 #070610);transition:background-color .65s ease,transform .12s;clip-path:polygon(12% 0,88% 0,88% 7%,96% 7%,96% 15%,100% 15%,100% 85%,94% 85%,94% 93%,86% 93%,86% 100%,14% 100%,14% 93%,6% 93%,6% 85%,0 85%,0 15%,6% 15%,6% 7%,12% 7%);box-shadow:inset 0 0 0 5px #f4c64d,inset 0 0 0 9px #8b5a16;color:white;text-shadow:2px 2px #151020;font-weight:900}.register:before{content:"";position:absolute;inset:6px;clip-path:inherit;border:3px solid #ffe27a;pointer-events:none}.register:active{transform:translateY(3px);filter:drop-shadow(0 2px 0 #070610)}.register.cooling{background:var(--red)}.register .time{font-size:26px;display:block;line-height:1.2}.register .label{font-size:12px}
+@media(max-width:700px){header{height:62px}.brand h1{font-size:14px}.brand small{font-size:8px}.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}.mini-map{height:85px}main{margin-top:10px}.hero{margin:12px 0}.ad{height:58px}.panel{padding:10px}#viewport{height:78vw;min-height:260px;max-height:520px}.palette-sheet{height:36vh;min-height:285px;padding-top:8px}.swatch{height:29px}.palette-lower{grid-template-columns:minmax(0,1fr) 82px}.picker{grid-template-columns:1fr 66px;padding:7px}.color-field{height:58px}.register{min-height:105px}}
+@media(max-width:380px){.swatches{gap:4px}.swatch{height:25px}.palette-sheet{height:39vh}.palette-lower{grid-template-columns:minmax(0,1fr) 75px}.register .time{font-size:23px}}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="brand">
-    <div class="logo">P</div>
-    <div>
-      <h1>PIXEL WORLD</h1>
-      <small>ONE WORLD · ONE CANVAS</small>
-    </div>
-  </div>
-
-  <div class="header-actions">
-    <div class="ghost" title="Guest avatar"></div>
-    <button class="menu-btn" id="menuButton" aria-label="منو">☰</button>
-  </div>
-
-  <div id="menuPanel">
-    <p>PIXEL WORLD</p>
-    <p>پروفایل (به‌زودی)</p>
-    <p>رتبه‌بندی (به‌زودی)</p>
-    <p>تنظیمات (به‌زودی)</p>
-  </div>
+ <div class="brand"><div class="logo">P</div><div><h1>PIXEL WORLD</h1><small>ONE WORLD · ONE CANVAS</small></div></div>
+ <div class="header-actions">
+  <button class="icon-btn pixel-shape" id="menuButton" aria-label="منو">☰</button>
+  <label title="بارگذاری آواتار"><img class="avatar" id="avatarView" alt="آواتار پیش‌فرض" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%239b58ed' d='M10 10h80v70H70L50 95 30 80H10z'/%3E%3Ccircle cx='35' cy='42' r='6' fill='white'/%3E%3Ccircle cx='65' cy='42' r='6' fill='white'/%3E%3C/svg%3E"><input type="file" id="avatarUpload" accept="image/*" hidden></label>
+ </div>
 </header>
-
 <main>
-  <section class="hero">
-    <h2>دنیای پیکسلی تو!</h2>
-    <p>هر پیکسل، بخشی از یک دنیای مشترک است.</p>
-  </section>
-
-  <div class="ad-space">فضای تبلیغاتی</div>
-
-  <section class="workspace">
-
-    <div class="panel">
-      <div class="panel-title">
-        <span>بوم اصلی</span>
-        <span class="status">● آماده</span>
-      </div>
-
-      <div class="canvas-wrap">
-        <div class="canvas-viewport" id="viewport">
-          <canvas id="pixelCanvas" width="250" height="250"></canvas>
-        </div>
-      </div>
-
-      <div class="canvas-tools">
-        <div class="zoom-controls">
-          <button class="tool-btn" id="zoomOut">−</button>
-          <span id="zoomLabel">100%</span>
-          <button class="tool-btn" id="zoomIn">+</button>
-          <button class="tool-btn" id="resetZoom">بازنشانی</button>
-        </div>
-        <span class="selection" id="coordinate">پیکسلی انتخاب نشده</span>
-      </div>
-    </div>
-
-    <aside class="side-panel">
-
-      <div class="panel wide">
-        <div class="panel-title">انتخاب رنگ</div>
-
-        <div class="color-preview" id="colorPreview"></div>
-
-        <label for="hexInput">کد رنگ HEX</label>
-        <input id="hexInput" type="text" value="#A78BFA" maxlength="7">
-
-        <label style="margin-top:14px">طیف رنگ</label>
-        <div class="hue"></div>
-        <input id="hueSlider" type="range" min="0" max="360" value="260">
-
-        <label style="margin-top:12px">روشنایی رنگ</label>
-        <input id="lightSlider" type="range" min="10" max="100" value="75">
-      </div>
-
-      <div class="panel wide">
-        <div class="panel-title">پالت رنگ</div>
-        <div class="swatches" id="swatches"></div>
-      </div>
-
-      <div class="panel wide">
-        <div class="panel-title">ثبت پیکسل</div>
-        <div class="selection" id="selectedInfo">
-          ابتدا یک خانه از بوم را انتخاب کن.
-        </div>
-        <button class="pixel-btn" id="registerButton" disabled>
-          ثبت رنگ
-        </button>
-        <p class="selection" id="message">
-          برای ثبت رنگ، ابتدا یک پیکسل انتخاب کن.
-        </p>
-      </div>
-
-    </aside>
-  </section>
+ <section class="hero"><h2>دنیای پیکسلی تو!</h2><p>هر پیکسل، بخشی از یک دنیای مشترک است.</p></section>
+ <div class="ad">فضای تبلیغاتی</div>
+ <section class="workspace">
+  <div class="panel">
+   <div class="panel-head"><span>بوم اصلی · 250×250</span><span class="ready">● آماده</span></div>
+   <div class="canvas-frame"><div id="viewport"><canvas id="pixelCanvas" width="250" height="250"></canvas></div></div>
+   <div class="canvas-controls"><div class="controls"><button class="small-btn" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="small-btn" id="zoomIn">+</button><button class="small-btn" id="resetZoom">بازنشانی</button></div><span class="note" id="coordinate">پیکسل انتخاب نشده</span></div>
+  </div>
+  <aside class="side">
+   <div class="panel profile-card"><img id="sideAvatar" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%239b58ed' d='M10 10h80v70H70L50 95 30 80H10z'/%3E%3Ccircle cx='35' cy='42' r='6' fill='white'/%3E%3Ccircle cx='65' cy='42' r='6' fill='white'/%3E%3C/svg%3E"><div><b>بازیکن مهمان</b><span>آواتار را لمس کن و تغییر بده</span></div></div>
+   <div class="panel wide"><div class="panel-head">نمای کلی بوم</div><div class="mini-map"><canvas id="miniCanvas" width="250" height="250"></canvas></div></div>
+   <div class="panel wide"><div class="panel-head">راهنما</div><p class="note">با دو انگشت زوم کن و بوم را جابه‌جا کن. برای انتخاب، یک خانه را لمس کن.</p></div>
+  </aside>
+ </section>
 </main>
-
-<footer>
-  PIXEL WORLD · BUILD YOUR WORLD ONE PIXEL AT A TIME
-</footer>
-
+<div class="palette-backdrop" id="backdrop"></div>
+<section class="palette-sheet" id="paletteSheet" aria-label="پالت رنگ">
+ <div class="sheet-grip"></div><div class="sheet-title"><span id="sheetCoordinate">انتخاب رنگ خانه</span><button class="close-sheet" id="closePalette">×</button></div>
+ <div class="swatches" id="swatches"></div>
+ <div class="palette-lower">
+  <div class="picker">
+   <div class="color-field" id="colorField"><input type="color" id="colorPicker" value="#8a2be2" aria-label="انتخاب کامل رنگ"></div>
+   <div class="hex-wrap"><label for="hexInput">کد HEX</label><input id="hexInput" value="#8A2BE2" maxlength="7"><label>طیف کامل با قلم‌مو</label></div>
+  </div>
+  <button class="register pixel-shape" id="registerButton"><span class="time" id="timerText">∞</span><span class="label">ثبت رنگ</span></button>
+ </div>
+</section>
 <script>
-const canvas = document.getElementById("pixelCanvas");
-const ctx = canvas.getContext("2d");
-const viewport = document.getElementById("viewport");
-
-const hexInput = document.getElementById("hexInput");
-const colorPreview = document.getElementById("colorPreview");
-const registerButton = document.getElementById("registerButton");
-const selectedInfo = document.getElementById("selectedInfo");
-const coordinate = document.getElementById("coordinate");
-const message = document.getElementById("message");
-
-let selectedColor = "#A78BFA";
-let selectedPixel = null;
-let zoom = 1;
-let pixels = {};
-let lastPainted = {};
-let cooldown = 15000;
-
-const colors = [
-  "#000000","#FFFFFF","#FF0000","#FF8800","#FFFF00","#00CC44",
-  "#00CCFF","#0066FF","#6633FF","#CC33FF","#FF3399","#A0522D",
-  "#777777","#B0B0B0","#7B3F00","#FFB6C1","#00A896","#243B8A"
-];
-
-function drawCanvas() {
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, 250, 250);
-
-  for (const key in pixels) {
-    const [x,y] = key.split(",").map(Number);
-    ctx.fillStyle = pixels[key];
-    ctx.fillRect(x, y, 1, 1);
-  }
-
-  ctx.strokeStyle = "#d9d9d9";
-  ctx.lineWidth = 0.035;
-
-  for (let i = 0; i <= 250; i++) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, 250);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(250, i);
-    ctx.stroke();
-  }
-
-  if (selectedPixel) {
-    ctx.strokeStyle = "#FFB800";
-    ctx.lineWidth = 0.8;
-    ctx.strokeRect(selectedPixel.x + 0.1, selectedPixel.y + 0.1, 0.8, 0.8);
-  }
+const canvas=document.querySelector('#pixelCanvas'),ctx=canvas.getContext('2d'),viewport=document.querySelector('#viewport'),mini=document.querySelector('#miniCanvas'),mctx=mini.getContext('2d');
+const sheet=document.querySelector('#paletteSheet'),backdrop=document.querySelector('#backdrop'),button=document.querySelector('#registerButton'),timerText=document.querySelector('#timerText');
+const colors=['#b52f45','#95182e','#610d29','#100d18','#29283c','#5a5d70','#a4a5ad','#e4e3e7','#215db5','#272b91','#8b79ad','#67419a','#40156d','#87116a','#b52d75','#bb829c','#69a62e','#137b43','#074d36','#75b29e','#0f948b','#086a68','#80a8b2','#3586aa','#b49c83','#946e43','#653c23','#422316','#b95d0b','#b08011','#aaa02c','#b4b17c'];
+let pixels={},selected=null,zoom=1,offsetX=0,offsetY=0,blinkOn=true,color='#8A2BE2',cooldowns={},pointerMap=new Map(),gesture=null,lastTap=0;
+const cell=250;
+function draw(){
+ ctx.clearRect(0,0,250,250);ctx.fillStyle='#b8b8bd';ctx.fillRect(0,0,250,250);
+ for(const [key,c] of Object.entries(pixels)){const [x,y]=key.split(',').map(Number);ctx.fillStyle=c;ctx.fillRect(x,y,1,1)}
+ ctx.strokeStyle='rgba(35,25,55,.22)';ctx.lineWidth=.035;for(let i=0;i<=250;i++){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,250);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(250,i);ctx.stroke()}
+ if(selected&&blinkOn){ctx.strokeStyle='#fff';ctx.lineWidth=1.1;ctx.strokeRect(selected.x+.06,selected.y+.06,.88,.88);ctx.strokeStyle='#8c35ff';ctx.lineWidth=.35;ctx.strokeRect(selected.x+.2,selected.y+.2,.6,.6)}
+ mctx.clearRect(0,0,250,250);mctx.drawImage(canvas,0,0);
 }
-
-function updateColor(color) {
-  selectedColor = color.toUpperCase();
-  colorPreview.style.background = selectedColor;
-  hexInput.value = selectedColor;
-
-  document.querySelectorAll(".swatch").forEach(s => {
-    s.classList.toggle("active", s.dataset.color === selectedColor);
-  });
-}
-
-function createPalette() {
-  const container = document.getElementById("swatches");
-
-  colors.forEach(color => {
-    const swatch = document.createElement("button");
-    swatch.className = "swatch";
-    swatch.style.background = color;
-    swatch.dataset.color = color;
-    swatch.title = color;
-    swatch.setAttribute("aria-label", color);
-
-    swatch.addEventListener("click", () => updateColor(color));
-    container.appendChild(swatch);
-  });
-
-  updateColor(selectedColor);
-}
-
-hexInput.addEventListener("change", () => {
-  let value = hexInput.value.trim();
-  if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
-    message.textContent = "کد رنگ معتبر نیست.";
-    hexInput.value = selectedColor;
-    return;
-  }
-  updateColor(value);
-  message.textContent = "رنگ انتخاب شد.";
-});
-
-document.getElementById("hueSlider").addEventListener("input", e => {
-  const hue = e.target.value;
-  const light = document.getElementById("lightSlider").value;
-  updateColor(hslToHex(hue, 90, light));
-});
-
-document.getElementById("lightSlider").addEventListener("input", e => {
-  const hue = document.getElementById("hueSlider").value;
-  updateColor(hslToHex(hue, 90, e.target.value));
-});
-
-function hslToHex(h, s, l) {
-  l /= 100;
-  const a = s * Math.min(l, 1-l) / 100;
-  const f = n => {
-    const k = (n + h / 30) % 12;
-    const c = l - a * Math.max(-1, Math.min(k-3, 9-k, 1));
-    return Math.round(255*c).toString(16).padStart(2,"0");
-  };
-  return "#" + f(0) + f(8) + f(4);
-}
-
-function getPixelPosition(event) {
-  const rect = canvas.getBoundingClientRect();
-  const x = Math.floor((event.clientX - rect.left) / rect.width * 250);
-  const y = Math.floor((event.clientY - rect.top) / rect.height * 250);
-
-  if (x < 0 || x >= 250 || y < 0 || y >= 250) return null;
-  return {x,y};
-}
-
-canvas.addEventListener("click", event => {
-  const pos = getPixelPosition(event);
-  if (!pos) return;
-
-  selectedPixel = pos;
-  coordinate.textContent = `X: ${pos.x} | Y: ${pos.y}`;
-  selectedInfo.textContent = `مختصات انتخاب‌شده: ${pos.x} ، ${pos.y}`;
-  registerButton.disabled = false;
-  message.textContent = "رنگ را انتخاب کن و ثبت رنگ را بزن.";
-  drawCanvas();
-});
-
-registerButton.addEventListener("click", () => {
-  if (!selectedPixel) return;
-
-  const key = `${selectedPixel.x},${selectedPixel.y}`;
-  const now = Date.now();
-  const last = lastPainted[key] || 0;
-
-  if (now - last < cooldown) {
-    const remaining = Math.ceil((cooldown - (now-last))/1000);
-    message.textContent = `برای این پیکسل ${remaining} ثانیه صبر کن.`;
-    return;
-  }
-
-  pixels[key] = selectedColor;
-  lastPainted[key] = now;
-
-  drawCanvas();
-  message.textContent = "رنگ در پیش‌نمایش ثبت شد.";
-});
-
-function updateZoom() {
-  canvas.style.transform = `scale(${zoom})`;
-  document.getElementById("zoomLabel").textContent =
-    Math.round(zoom * 100) + "%";
-}
-
-document.getElementById("zoomIn").onclick = () => {
-  zoom = Math.min(zoom + .2, 4);
-  updateZoom();
-};
-
-document.getElementById("zoomOut").onclick = () => {
-  zoom = Math.max(zoom - .2, .5);
-  updateZoom();
-};
-
-document.getElementById("resetZoom").onclick = () => {
-  zoom = 1;
-  updateZoom();
-};
-
-document.getElementById("menuButton").onclick = () => {
-  document.getElementById("menuPanel").classList.toggle("open");
-};
-
-createPalette();
-drawCanvas();
+function applyTransform(){canvas.style.transform=`translate(calc(-50% + ${offsetX}px),calc(-50% + ${offsetY}px)) scale(${zoom})`;document.querySelector('#zoomLabel').textContent=Math.round(zoom*100)+'%'}
+function screenToCell(clientX,clientY){const r=canvas.getBoundingClientRect();const x=Math.floor((clientX-r.left)/r.width*250),y=Math.floor((clientY-r.top)/r.height*250);return x>=0&&x<250&&y>=0&&y<250?{x,y}:null}
+function openPalette(){sheet.classList.add('open');backdrop.classList.add('open');document.querySelector('#sheetCoordinate').textContent=`خانه ${selected.x+1}، ${selected.y+1}`}
+function closePalette(){sheet.classList.remove('open');backdrop.classList.remove('open')}
+function selectAt(x,y){selected={x,y};document.querySelector('#coordinate').textContent=`X ${x+1} · Y ${y+1}`;draw();openPalette()}
+let blinkTimer=setInterval(()=>{blinkOn=!blinkOn;if(selected)draw()},420);
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function centerOfPointers(){const p=[...pointerMap.values()];return{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:dist(p[0],p[1])}}
+viewport.addEventListener('pointerdown',e=>{viewport.setPointerCapture(e.pointerId);pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});if(pointerMap.size===1)gesture={type:'tap',x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};else if(pointerMap.size===2){const c=centerOfPointers();gesture={type:'pinch',distance:c.d,zoom,center:c,ox:offsetX,oy:offsetY}}});
+viewport.addEventListener('pointermove',e=>{if(!pointerMap.has(e.pointerId))return;pointerMap.set(e.pointerId,{...pointerMap.get(e.pointerId),x:e.clientX,y:e.clientY});if(pointerMap.size===2&&gesture?.type==='pinch'){const c=centerOfPointers();zoom=Math.max(1,Math.min(12,gesture.zoom*c.d/Math.max(1,gesture.distance)));offsetX=gesture.ox+(c.x-gesture.center.x);offsetY=gesture.oy+(c.y-gesture.center.y);applyTransform()}else if(pointerMap.size===1&&gesture?.type==='tap'){const p=pointerMap.get(e.pointerId);if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>7){gesture.type='pan';offsetX=gesture.ox+(p.x-gesture.x);offsetY=gesture.oy+(p.y-gesture.y);applyTransform()}else if(gesture.type==='pan'){offsetX=gesture.ox+(p.x-gesture.x);offsetY=gesture.oy+(p.y-gesture.y);applyTransform()}}});
+function finishPointer(e){const p=pointerMap.get(e.pointerId);if(p&&pointerMap.size===1&&gesture?.type==='tap'){const pos=screenToCell(e.clientX,e.clientY);if(pos)selectAt(pos.x,pos.y)}pointerMap.delete(e.pointerId);if(pointerMap.size===0)gesture=null;else if(pointerMap.size===1){const remain=[...pointerMap.values()][0];gesture={type:'pan',x:remain.x,y:remain.y,ox:offsetX,oy:offsetY}}}
+viewport.addEventListener('pointerup',finishPointer);viewport.addEventListener('pointercancel',finishPointer);
+document.querySelector('#zoomIn').onclick=()=>{zoom=Math.min(12,zoom*1.25);applyTransform()};document.querySelector('#zoomOut').onclick=()=>{zoom=Math.max(1,zoom/1.25);applyTransform()};document.querySelector('#resetZoom').onclick=()=>{zoom=1;offsetX=offsetY=0;applyTransform()};
+document.querySelector('#closePalette').onclick=closePalette;backdrop.onclick=closePalette;
+function setColor(c){color=c.toUpperCase();document.querySelector('#hexInput').value=color;document.querySelector('#colorPicker').value=color;document.querySelector('#colorField').style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),${color}`;document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active',s.dataset.color===color))}
+colors.forEach(c=>{const b=document.createElement('button');b.className='swatch';b.style.background=c;b.dataset.color=c;b.title=c;b.onclick=()=>setColor(c);document.querySelector('#swatches').appendChild(b)});
+document.querySelector('#colorPicker').oninput=e=>setColor(e.target.value);
+document.querySelector('#hexInput').onchange=e=>{let v=e.target.value.trim();if(!/^#[0-9a-f]{6}$/i.test(v)){e.target.value=color;return}setColor(v)};
+function refreshTimer(){if(!selected){timerText.textContent='∞';button.classList.remove('cooling');button.style.backgroundColor='var(--green)';return}const key=selected.x+','+selected.y,remain=(cooldowns[key]||0)-Date.now();if(remain>0){button.classList.add('cooling');timerText.textContent=Math.ceil(remain/1000);button.style.backgroundColor='var(--red)'}else{button.classList.remove('cooling');timerText.textContent='∞';button.style.backgroundColor='var(--green)'}}
+setInterval(refreshTimer,180);button.onclick=()=>{if(!selected)return;const k=selected.x+','+selected.y,remaining=(cooldowns[k]||0)-Date.now();if(remaining>0)return;pixels[k]=color;cooldowns[k]=Date.now()+15000;draw();refreshTimer()};
+document.querySelector('#avatarUpload').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return;const url=URL.createObjectURL(f);document.querySelector('#avatarView').src=url;document.querySelector('#sideAvatar').src=url};
+document.querySelector('#menuButton').onclick=()=>alert('پروفایل، قوانین و امکانات بیشتر در نسخه‌های بعدی اضافه می‌شوند.');
+applyTransform();draw();setColor(color);refreshTimer();
 </script>
-
-</body>
-</html>
+</body></html>
