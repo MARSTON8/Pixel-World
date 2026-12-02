@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel World</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #090817;
+  --panel: #17142c;
+  --panel2: #211b3c;
+  --gold: #e6bd65;
+  --purple: #a78bfa;
+  --text: #f3efff;
+  --muted: #aaa2c5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 15%, #30205255, transparent 35%),
+    radial-gradient(circle at 85% 70%, #251d4b55, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: Vazirmatn, sans-serif;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .35;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, white 99%, transparent),
+    radial-gradient(2px 2px at 70% 30%, #bda9ff 99%, transparent),
+    radial-gradient(1px 1px at 40% 80%, white 99%, transparent),
+    radial-gradient(2px 2px at 90% 90%, white 99%, transparent);
+  background-size: 190px 170px;
+  animation: stars 30s linear infinite;
+}
+
+@keyframes stars {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100px); }
+}
+
+header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 5%;
+  border-bottom: 1px solid #ffffff16;
+  background: #100d20dd;
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: #30234f;
+  border: 2px solid var(--gold);
+  box-shadow: 3px 3px 0 #090817;
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 22px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 10px;
+  display: block;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ghost {
+  width: 38px;
+  height: 38px;
+  background: #d83b55;
+  clip-path: polygon(15% 0,85% 0,100% 20%,100% 100%,75% 85%,50% 100%,25% 85%,0 100%,0 20%);
+  position: relative;
+}
+
+.ghost::before {
+  content: "••";
+  position: absolute;
+  color: white;
+  font-size: 15px;
+  top: 7px;
+  left: 8px;
+  letter-spacing: 5px;
+}
+
+.menu-btn {
+  background: none;
+  border: 1px solid #51466f;
+  color: white;
+  font-size: 22px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+main {
+  width: min(1200px, 94%);
+  margin: 25px auto 60px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.hero h2 {
+  font-size: clamp(22px, 4vw, 34px);
+  margin: 0 0 5px;
+  color: var(--gold);
+}
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ad-space {
+  min-height: 65px;
+  border: 1px dashed #66558c;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #82769f;
+  font-size: 12px;
+  margin-bottom: 20px;
+  background: #ffffff05;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: linear-gradient(145deg, #1d1935, #121025);
+  border: 1px solid #66538a;
+  box-shadow: 4px 4px 0 #080714;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 13px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.status {
+  color: #9ce5b5;
+  font-size: 10px;
+}
+
+.canvas-wrap {
+  background: #0c0a18;
+  border: 2px solid #594777;
+  border-radius: 8px;
+  padding: 10px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas-viewport {
+  width: 100%;
+  height: min(62vw, 570px);
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #100e20;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+#pixelCanvas {
+  width: 500px;
+  height: 500px;
+  max-width: none;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  transform-origin: center;
+  touch-action: none;
+}
+
+.canvas-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.zoom-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tool-btn {
+  background: #2b2448;
+  color: white;
+  border: 1px solid #8068aa;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-family: inherit;
+}
+
+.tool-btn:active, .pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.color-preview {
+  height: 42px;
+  border: 2px solid #ffffff55;
+  border-radius: 6px;
+  background: #a78bfa;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+input[type="text"] {
+  width: 100%;
+  background: #0d0b1c;
+  border: 1px solid #655485;
+  border-radius: 6px;
+  color: white;
+  padding: 10px;
+  direction: ltr;
+  text-align: center;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+
+.hue {
+  height: 14px;
+  border-radius: 10px;
+  background: linear-gradient(to right,
+    red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  border: 2px solid #ffffff38;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.swatch.active {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pixel-btn {
+  width: 100%;
+  padding: 12px;
+  color: #21172e;
+  background: linear-gradient(#f3d48b, #c99a42);
+  border: 2px solid #ffe4a3;
+  box-shadow: 3px 3px 0 #72532a;
+  border-radius: 5px;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pixel-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.selection {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 2;
+}
+
+footer {
+  text-align: center;
+  color: #82799e;
+  font-size: 11px;
+  padding: 25px;
+}
+
+#menuPanel {
+  display: none;
+  position: absolute;
+  top: 65px;
+  right: 5%;
+  background: #211b3c;
+  border: 1px solid var(--gold);
+  padding: 15px;
+  width: 190px;
+  border-radius: 8px;
+  z-index: 5;
+  box-shadow: 4px 4px 0 #080714;
+}
+
+#menuPanel.open { display: block; }
+
+#menuPanel p {
+  margin: 5px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media(max-width: 760px) {
+  header { padding: 10px 4%; }
+  .brand h1 { font-size: 16px; }
+  main { width: 94%; margin-top: 18px; }
+  .workspace { grid-template-columns: 1fr; }
+  .side-panel { display: grid; grid-template-columns: 1fr 1fr; }
+  .side-panel .wide { grid-column: 1 / -1; }
+  .canvas-viewport { height: 78vw; min-height: 260px; }
+  #pixelCanvas { width: 500px; height: 500px; }
+  .panel { padding: 12px; }
+}
+
+@media(max-width: 400px) {
+  .side-panel { grid-template-columns: 1fr; }
+  .side-panel .wide { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">P</div>
+    <div>
+      <h1>PIXEL WORLD</h1>
+      <small>ONE WORLD · ONE CANVAS</small>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <div class="ghost" title="Guest avatar"></div>
+    <button class="menu-btn" id="menuButton" aria-label="منو">☰</button>
+  </div>
+
+  <div id="menuPanel">
+    <p>PIXEL WORLD</p>
+    <p>پروفایل (به‌زودی)</p>
+    <p>رتبه‌بندی (به‌زودی)</p>
+    <p>تنظیمات (به‌زودی)</p>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>دنیای پیکسلی تو!</h2>
+    <p>هر پیکسل، بخشی از یک دنیای مشترک است.</p>
+  </section>
+
+  <div class="ad-space">فضای تبلیغاتی</div>
+
+  <section class="workspace">
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>بوم اصلی</span>
+        <span class="status">● آماده</span>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="canvas-viewport" id="viewport">
+          <canvas id="pixelCanvas" width="250" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="canvas-tools">
+        <div class="zoom-controls">
+          <button class="tool-btn" id="zoomOut">−</button>
+          <span id="zoomLabel">100%</span>
+          <button class="tool-btn" id="zoomIn">+</button>
+          <button class="tool-btn" id="resetZoom">بازنشانی</button>
+        </div>
+        <span class="selection" id="coordinate">پیکسلی انتخاب نشده</span>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+
+      <div class="panel wide">
+        <div class="panel-title">انتخاب رنگ</div>
+
+        <div class="color-preview" id="colorPreview"></div>
+
+        <label for="hexInput">کد رنگ HEX</label>
+        <input id="hexInput" type="text" value="#A78BFA" maxlength="7">
+
+        <label style="margin-top:14px">طیف رنگ</label>
+        <div class="hue"></div>
+        <input id="hueSlider" type="range" min="0" max="360" value="260">
+
+        <label style="margin-top:12px">روشنایی رنگ</label>
+        <input id="lightSlider" type="range" min="10" max="100" value="75">
+      </div>
+
+      <div class="panel wide">
+        <div class="panel-title">پالت رنگ</div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <div class="panel wide">
+        <div class="panel-title">ثبت پیکسل</div>
+        <div class="selection" id="selectedInfo">
+          ابتدا یک خانه از بوم را انتخاب کن.
+        </div>
+        <button class="pixel-btn" id="registerButton" disabled>
+          ثبت رنگ
+        </button>
+        <p class="selection" id="message">
+          برای ثبت رنگ، ابتدا یک پیکسل انتخاب کن.
+        </p>
+      </div>
+
+    </aside>
+  </section>
+</main>
+
+<footer>
+  PIXEL WORLD · BUILD YOUR WORLD ONE PIXEL AT A TIME
+</footer>
+
+<script>
+const canvas = document.getElementById("pixelCanvas");
+const ctx = canvas.getContext("2d");
+const viewport = document.getElementById("viewport");
+
+const hexInput = document.getElementById("hexInput");
+const colorPreview = document.getElementById("colorPreview");
+const registerButton = document.getElementById("registerButton");
+const selectedInfo = document.getElementById("selectedInfo");
+const coordinate = document.getElementById("coordinate");
+const message = document.getElementById("message");
+
+let selectedColor = "#A78BFA";
+let selectedPixel = null;
+let zoom = 1;
+let pixels = {};
+let lastPainted = {};
+let cooldown = 15000;
+
+const colors = [
+  "#000000","#FFFFFF","#FF0000","#FF8800","#FFFF00","#00CC44",
+  "#00CCFF","#0066FF","#6633FF","#CC33FF","#FF3399","#A0522D",
+  "#777777","#B0B0B0","#7B3F00","#FFB6C1","#00A896","#243B8A"
+];
+
+function drawCanvas() {
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, 250, 250);
+
+  for (const key in pixels) {
+    const [x,y] = key.split(",").map(Number);
+    ctx.fillStyle = pixels[key];
+    ctx.fillRect(x, y, 1, 1);
+  }
+
+  ctx.strokeStyle = "#d9d9d9";
+  ctx.lineWidth = 0.035;
+
+  for (let i = 0; i <= 250; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 250);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(250, i);
+    ctx.stroke();
+  }
+
+  if (selectedPixel) {
+    ctx.strokeStyle = "#FFB800";
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(selectedPixel.x + 0.1, selectedPixel.y + 0.1, 0.8, 0.8);
+  }
+}
+
+function updateColor(color) {
+  selectedColor = color.toUpperCase();
+  colorPreview.style.background = selectedColor;
+  hexInput.value = selectedColor;
+
+  document.querySelectorAll(".swatch").forEach(s => {
+    s.classList.toggle("active", s.dataset.color === selectedColor);
+  });
+}
+
+function createPalette() {
+  const container = document.getElementById("swatches");
+
+  colors.forEach(color => {
+    const swatch = document.createElement("button");
+    swatch.className = "swatch";
+    swatch.style.background = color;
+    swatch.dataset.color = color;
+    swatch.title = color;
+    swatch.setAttribute("aria-label", color);
+
+    swatch.addEventListener("click", () => updateColor(color));
+    container.appendChild(swatch);
+  });
+
+  updateColor(selectedColor);
+}
+
+hexInput.addEventListener("change", () => {
+  let value = hexInput.value.trim();
+  if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
+    message.textContent = "کد رنگ معتبر نیست.";
+    hexInput.value = selectedColor;
+    return;
+  }
+  updateColor(value);
+  message.textContent = "رنگ انتخاب شد.";
+});
+
+document.getElementById("hueSlider").addEventListener("input", e => {
+  const hue = e.target.value;
+  const light = document.getElementById("lightSlider").value;
+  updateColor(hslToHex(hue, 90, light));
+});
+
+document.getElementById("lightSlider").addEventListener("input", e => {
+  const hue = document.getElementById("hueSlider").value;
+  updateColor(hslToHex(hue, 90, e.target.value));
+});
+
+function hslToHex(h, s, l) {
+  l /= 100;
+  const a = s * Math.min(l, 1-l) / 100;
+  const f = n => {
+    const k = (n + h / 30) % 12;
+    const c = l - a * Math.max(-1, Math.min(k-3, 9-k, 1));
+    return Math.round(255*c).toString(16).padStart(2,"0");
+  };
+  return "#" + f(0) + f(8) + f(4);
+}
+
+function getPixelPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - rect.left) / rect.width * 250);
+  const y = Math.floor((event.clientY - rect.top) / rect.height * 250);
+
+  if (x < 0 || x >= 250 || y < 0 || y >= 250) return null;
+  return {x,y};
+}
+
+canvas.addEventListener("click", event => {
+  const pos = getPixelPosition(event);
+  if (!pos) return;
+
+  selectedPixel = pos;
+  coordinate.textContent = `X: ${pos.x} | Y: ${pos.y}`;
+  selectedInfo.textContent = `مختصات انتخاب‌شده: ${pos.x} ، ${pos.y}`;
+  registerButton.disabled = false;
+  message.textContent = "رنگ را انتخاب کن و ثبت رنگ را بزن.";
+  drawCanvas();
+});
+
+registerButton.addEventListener("click", () => {
+  if (!selectedPixel) return;
+
+  const key = `${selectedPixel.x},${selectedPixel.y}`;
+  const now = Date.now();
+  const last = lastPainted[key] || 0;
+
+  if (now - last < cooldown) {
+    const remaining = Math.ceil((cooldown - (now-last))/1000);
+    message.textContent = `برای این پیکسل ${remaining} ثانیه صبر کن.`;
+    return;
+  }
+
+  pixels[key] = selectedColor;
+  lastPainted[key] = now;
+
+  drawCanvas();
+  message.textContent = "رنگ در پیش‌نمایش ثبت شد.";
+});
+
+function updateZoom() {
+  canvas.style.transform = `scale(${zoom})`;
+  document.getElementById("zoomLabel").textContent =
+    Math.round(zoom * 100) + "%";
+}
+
+document.getElementById("zoomIn").onclick = () => {
+  zoom = Math.min(zoom + .2, 4);
+  updateZoom();
+};
+
+document.getElementById("zoomOut").onclick = () => {
+  zoom = Math.max(zoom - .2, .5);
+  updateZoom();
+};
+
+document.getElementById("resetZoom").onclick = () => {
+  zoom = 1;
+  updateZoom();
+};
+
+document.getElementById("menuButton").onclick = () => {
+  document.getElementById("menuPanel").classList.toggle("open");
+};
+
+createPalette();
+drawCanvas();
+</script>
+
+</body>
+</html>
