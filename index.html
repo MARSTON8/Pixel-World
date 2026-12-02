@@ -43,7 +43,7 @@ main{width:min(1100px,96%);margin:18px auto 80px}.hero{text-align:center;margin:
  <section class="workspace">
   <div class="panel">
    <div class="panel-head"><span>بوم اصلی · 250×250</span><span class="ready">● آماده</span></div>
-   <div class="canvas-frame"><div id="viewport"><canvas id="pixelCanvas" width="250" height="250"></canvas></div></div>
+   <div class="canvas-frame"><div id="viewport"><canvas id="pixelCanvas" width="1000" height="1000"></canvas></div></div>
    <div class="canvas-controls"><div class="controls"><button class="small-btn" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="small-btn" id="zoomIn">+</button><button class="small-btn" id="resetZoom">بازنشانی</button></div><span class="note" id="coordinate">پیکسل انتخاب نشده</span></div>
   </div>
   <aside class="side">
@@ -67,6 +67,8 @@ main{width:min(1100px,96%);margin:18px auto 80px}.hero{text-align:center;margin:
 </section>
 <script>
 const canvas=document.querySelector('#pixelCanvas'),ctx=canvas.getContext('2d'),viewport=document.querySelector('#viewport'),mini=document.querySelector('#miniCanvas'),mctx=mini.getContext('2d');
+// Render the 250x250 logical grid at 4x backing resolution so cell borders stay crisp when zoomed.
+ctx.imageSmoothingEnabled=false;ctx.scale(4,4);
 const sheet=document.querySelector('#paletteSheet'),backdrop=document.querySelector('#backdrop'),button=document.querySelector('#registerButton'),timerText=document.querySelector('#timerText');
 const colors=['#b52f45','#95182e','#610d29','#100d18','#29283c','#5a5d70','#a4a5ad','#e4e3e7','#215db5','#272b91','#8b79ad','#67419a','#40156d','#87116a','#b52d75','#bb829c','#69a62e','#137b43','#074d36','#75b29e','#0f948b','#086a68','#80a8b2','#3586aa','#b49c83','#946e43','#653c23','#422316','#b95d0b','#b08011','#aaa02c','#b4b17c'];
 let pixels={},selected=null,zoom=1,offsetX=0,offsetY=0,blinkOn=true,color='#8A2BE2',cooldowns={},pointerMap=new Map(),gesture=null,lastTap=0;
@@ -74,7 +76,7 @@ const cell=250;
 function draw(){
  ctx.clearRect(0,0,250,250);ctx.fillStyle='#b8b8bd';ctx.fillRect(0,0,250,250);
  for(const [key,c] of Object.entries(pixels)){const [x,y]=key.split(',').map(Number);ctx.fillStyle=c;ctx.fillRect(x,y,1,1)}
- ctx.strokeStyle='rgba(35,25,55,.22)';ctx.lineWidth=.035;for(let i=0;i<=250;i++){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,250);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(250,i);ctx.stroke()}
+ ctx.strokeStyle='rgba(35,25,55,.62)';ctx.lineWidth=.25;for(let i=0;i<=250;i++){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,250);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(250,i);ctx.stroke()}
  if(selected&&blinkOn){ctx.strokeStyle='#fff';ctx.lineWidth=1.1;ctx.strokeRect(selected.x+.06,selected.y+.06,.88,.88);ctx.strokeStyle='#8c35ff';ctx.lineWidth=.35;ctx.strokeRect(selected.x+.2,selected.y+.2,.6,.6)}
  mctx.clearRect(0,0,250,250);mctx.drawImage(canvas,0,0);
 }
@@ -87,7 +89,7 @@ let blinkTimer=setInterval(()=>{blinkOn=!blinkOn;if(selected)draw()},420);
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function centerOfPointers(){const p=[...pointerMap.values()];return{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:dist(p[0],p[1])}}
 viewport.addEventListener('pointerdown',e=>{viewport.setPointerCapture(e.pointerId);pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});if(pointerMap.size===1)gesture={type:'tap',x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};else if(pointerMap.size===2){const c=centerOfPointers();gesture={type:'pinch',distance:c.d,zoom,center:c,ox:offsetX,oy:offsetY}}});
-viewport.addEventListener('pointermove',e=>{if(!pointerMap.has(e.pointerId))return;pointerMap.set(e.pointerId,{...pointerMap.get(e.pointerId),x:e.clientX,y:e.clientY});if(pointerMap.size===2&&gesture?.type==='pinch'){const c=centerOfPointers();zoom=Math.max(1,Math.min(12,gesture.zoom*c.d/Math.max(1,gesture.distance)));offsetX=gesture.ox+(c.x-gesture.center.x);offsetY=gesture.oy+(c.y-gesture.center.y);applyTransform()}else if(pointerMap.size===1&&gesture?.type==='tap'){const p=pointerMap.get(e.pointerId);if(Math.hypot(p.x-gesture.x,p.y-gesture.y)>7){gesture.type='pan';offsetX=gesture.ox+(p.x-gesture.x);offsetY=gesture.oy+(p.y-gesture.y);applyTransform()}else if(gesture.type==='pan'){offsetX=gesture.ox+(p.x-gesture.x);offsetY=gesture.oy+(p.y-gesture.y);applyTransform()}}});
+viewport.addEventListener('pointermove',e=>{if(!pointerMap.has(e.pointerId))return;pointerMap.set(e.pointerId,{...pointerMap.get(e.pointerId),x:e.clientX,y:e.clientY});if(pointerMap.size===2&&gesture?.type==='pinch'){const c=centerOfPointers();zoom=Math.max(1,Math.min(12,gesture.zoom*c.d/Math.max(1,gesture.distance)));offsetX=gesture.ox+(c.x-gesture.center.x);offsetY=gesture.oy+(c.y-gesture.center.y);applyTransform()}else if(pointerMap.size===1&&(gesture?.type==='tap'||gesture?.type==='pan')){const p=pointerMap.get(e.pointerId);if(gesture.type==='tap'&&Math.hypot(p.x-gesture.x,p.y-gesture.y)>7)gesture.type='pan';if(gesture.type==='pan'){offsetX=gesture.ox+(p.x-gesture.x);offsetY=gesture.oy+(p.y-gesture.y);applyTransform()}}});
 function finishPointer(e){const p=pointerMap.get(e.pointerId);if(p&&pointerMap.size===1&&gesture?.type==='tap'){const pos=screenToCell(e.clientX,e.clientY);if(pos)selectAt(pos.x,pos.y)}pointerMap.delete(e.pointerId);if(pointerMap.size===0)gesture=null;else if(pointerMap.size===1){const remain=[...pointerMap.values()][0];gesture={type:'pan',x:remain.x,y:remain.y,ox:offsetX,oy:offsetY}}}
 viewport.addEventListener('pointerup',finishPointer);viewport.addEventListener('pointercancel',finishPointer);
 document.querySelector('#zoomIn').onclick=()=>{zoom=Math.min(12,zoom*1.25);applyTransform()};document.querySelector('#zoomOut').onclick=()=>{zoom=Math.max(1,zoom/1.25);applyTransform()};document.querySelector('#resetZoom').onclick=()=>{zoom=1;offsetX=offsetY=0;applyTransform()};
