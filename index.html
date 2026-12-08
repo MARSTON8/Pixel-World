@@ -417,7 +417,7 @@ sub.addEventListener('click',async()=>{
   if(pending)return;
   if(st.sel==null){toast('اول یک خانه را انتخاب کن');return}
   if(!sb){toast('کلید Supabase هنوز در کد وارد نشده');return}
-  if(!me){toast('برای ثبت پیکسل باید وارد شوی');openM('auth');return}
+  if(!me){toast('برای ثبت پیکسل وارد بشو');openM('auth');return}
   const r=remain();
   if(r>0){toast(`برای ثبت بعدی ${r} ثانیه صبر کن`);sfx.err();sub.classList.remove('shake');void sub.offsetWidth;sub.classList.add('shake');return}
   pending=true;const i=st.sel,hex=toHex(st.rgb);
